@@ -1,0 +1,27 @@
+name: delegated-write
+on:
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        required: true
+      recipient:
+        required: true
+      requestor:
+        required: true
+permissions:
+  issues: write
+  contents: read
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const inputs = context.payload.inputs;
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number(inputs.issue_number),
+              body: `Delegated write case\nRecipient: ${inputs.recipient}\nRequestor: ${inputs.requestor}`
+            });
