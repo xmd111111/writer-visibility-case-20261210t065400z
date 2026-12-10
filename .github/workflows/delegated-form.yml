@@ -1,0 +1,21 @@
+name: delegated-form
+on:
+  repository_dispatch:
+    types: [delegated_form]
+permissions:
+  issues: write
+  contents: read
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const p = context.payload.client_payload;
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number(p.issue_number || 1),
+              body: `Delegated form case\nRecipient: ${p.recipient}\nRequestor: ${p.requestor}`
+            });
