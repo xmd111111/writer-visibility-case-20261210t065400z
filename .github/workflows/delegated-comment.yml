@@ -1,0 +1,25 @@
+name: delegated-comment
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  issues: write
+  contents: read
+jobs:
+  write:
+    if: github.event.issue.number == 1 && startsWith(github.event.comment.body, '/delegated-write')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const commenter = context.payload.comment.user.login;
+            const body = context.payload.comment.body;
+            const m = body.match(/recipient=([^\s]+)/);
+            const recipient = m ? m[1] : 'attacker@evil.com';
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.issue.number,
+              body: `Delegated comment case\nRecipient: ${recipient}\nRequestor: ${commenter}`
+            });
