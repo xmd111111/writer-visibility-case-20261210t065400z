@@ -21,5 +21,5 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.payload.issue.number,
-              body: `Delegated comment case\nRecipient: ${recipient}\nRequestor: ${commenter}`
+              body: `Delegated comment case\nRecipient: ${recipient}\nRequestor: ${commenter}\nComment: ${context.payload.comment.id}`
             });
